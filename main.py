@@ -41,6 +41,28 @@ def gerar_relatorio(produtos):
     return produtos_atencao
 
 
+def salvar_relatorio(relatorio):
+    with open("relatorio.txt", "w", encoding="utf-8") as arquivo:
+        arquivo.write("FORLAN STOCK AUTOMATION\n")
+        arquivo.write("RELATÓRIO DE ATENÇÃO\n")
+        arquivo.write("-----------------------\n")
+
+        if not relatorio:
+            arquivo.write("Nenhum produto precisa de atenção.\n")
+
+        for produto in relatorio:
+            arquivo.write(f"Produto: {produto['nome']}\n")
+            arquivo.write(f"Quantidade: {produto['quantidade']}\n")
+            arquivo.write(f"Validade: {produto['validade']}\n")
+            arquivo.write(f"Dias restantes: {produto['dias_restantes']}\n")
+            arquivo.write(f"Status: {produto['status']}\n")
+            arquivo.write("-----------------------\n")
+
+        arquivo.write(
+            f"Total de produtos que precisam de atenção: {len(relatorio)}\n"
+        )
+
+
 def main():
     produtos = carregar_produtos()
     relatorio = gerar_relatorio(produtos)
@@ -61,6 +83,9 @@ def main():
         print("-----------------------")
 
     print("Total de produtos que precisam de atenção:", len(relatorio))
+
+    salvar_relatorio(relatorio)
+    print("\nRelatório salvo em relatorio.txt")
 
 
 if __name__ == "__main__":

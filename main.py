@@ -6,9 +6,7 @@ from datetime import date, datetime
 def carregar_produtos():
     with open("produtos.csv", "r", encoding="utf-8") as arquivo:
         leitor = csv.DictReader(arquivo)
-        produtos = list(leitor)
-
-    return produtos
+        return list(leitor)
 
 
 def classificar_validade(dias_restantes):
@@ -20,11 +18,8 @@ def classificar_validade(dias_restantes):
         return "SEGURO"
 
 
-def main():
-    produtos = carregar_produtos()
-
-    print("FORLAN STOCK AUTOMATION")
-    print("-----------------------")
+def gerar_relatorio(produtos):
+    produtos_atencao = []
 
     for produto in produtos:
         validade = datetime.strptime(
@@ -34,13 +29,40 @@ def main():
         dias_restantes = (validade - date.today()).days
         status = classificar_validade(dias_restantes)
 
+        if status != "SEGURO":
+            produtos_atencao.append({
+                "nome": produto["nome"],
+                "quantidade": produto["quantidade"],
+                "validade": validade,
+                "dias_restantes": dias_restantes,
+                "status": status
+            })
+
+    return produtos_atencao
+
+
+def main():
+    produtos = carregar_produtos()
+    relatorio = gerar_relatorio(produtos)
+
+    print("FORLAN STOCK AUTOMATION")
+    print("RELATÓRIO DE ATENÇÃO")
+    print("-----------------------")
+
+    if not relatorio:
+        print("Nenhum produto precisa de atenção.")
+
+    for produto in relatorio:
         print("Produto:", produto["nome"])
         print("Quantidade:", produto["quantidade"])
-        print("Validade:", validade)
-        print("Dias restantes:", dias_restantes)
-        print("Status:", status)
+        print("Validade:", produto["validade"])
+        print("Dias restantes:", produto["dias_restantes"])
+        print("Status:", produto["status"])
         print("-----------------------")
+
+    print("Total de produtos que precisam de atenção:", len(relatorio))
 
 
 if __name__ == "__main__":
     main()
+
